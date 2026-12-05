@@ -1,5 +1,7 @@
 # APRS MAP 2.5
 
+[中文说明](README.zh-CN.md)
+
 ## Why I built it
 
 I bought my UV-K1 on 7 November 2026 and have been learning amateur radio ever since. This app took me from using the radio to writing for it.
