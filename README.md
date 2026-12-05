@@ -1,4 +1,4 @@
-# APRS MAP 2.5
+# APRS MAP 2.5.1
 
 [中文说明](README.zh-CN.md)
 
@@ -12,13 +12,21 @@ It suits any outdoor group that spreads out: convoys, hiking parties, climbing t
 
 Thanks to **Armel (F4HWN)** and the firmware contributors for the firmware and overlay-app platform that made this possible.
 
-## APRS MAP 2.5
+## APRS MAP 2.5.1
 
 An overlay app for UV-K1 radios running F4HWN Fusion / Labs firmware with overlay-app support. APRS MAP plots the APRS stations your radio hears: callsign, full coordinates, distance and the comment each one sends. No GPS, phone or external TNC needed.
 
 ![Simulated 24-station convoy in APRS MAP](screenshot-convoy-simulator.png)
 
 *Simulator demonstration with 24 stations along a winding mountain road. Live operation shows the stations actually received.*
+
+## What changed in 2.5.1
+
+- The callsign / coordinate / distance line is now centred on the line instead of starting at the left edge.
+- The comment line is centred too, and sits one pixel higher.
+- The `MENU SET GPS` legend moved one pixel right, keeping a clear gap to the battery icon.
+- A full source review fixed three small robustness issues: a zero divisor in the map-span maths, the southernmost station mark spilling one pixel into the text area, and a compiler attribute on one helper that was being ignored.
+- Reception behaviour is unchanged: decoding, selection, comment paging and MENU work exactly as in 2.5.
 
 ## Features
 
@@ -48,7 +56,7 @@ The map is the top of the screen. The two text rows below it show the selected s
 
 1. Run a Fusion / Labs edition that supports overlay apps, in normal mode.
 2. Tune to your local APRS frequency in FM.
-3. Install `APRSMAP-v2.5.app` into a free slot with UV Studio.
+3. Install `APRSMAP-v2.5.1.app` into a free slot with UV Studio.
 4. Run **APRS MAP** from the Apps menu.
 
 ## Keys
