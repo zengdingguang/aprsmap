@@ -1,4 +1,4 @@
-# APRS MAP 2.5.1
+# APRS MAP 2.5.6
 
 [中文说明](README.zh-CN.md)
 
@@ -12,21 +12,22 @@ It suits any outdoor group that spreads out: convoys, hiking parties, climbing t
 
 Thanks to **Armel (F4HWN)** and the firmware contributors for the firmware and overlay-app platform that made this possible.
 
-## APRS MAP 2.5.1
+## APRS MAP 2.5.6
 
-An overlay app for UV-K1 radios running F4HWN Fusion / Labs firmware with overlay-app support. APRS MAP plots the APRS stations your radio hears: callsign, full coordinates, distance and the comment each one sends. No GPS, phone or external TNC needed.
+An overlay app for UV-K1 radios running **F4HWN v7.0.0 Fusion** or newer (on the v6 series, use Labs; Labs was merged into Fusion in v7). APRS MAP plots the APRS stations your radio hears: callsign, full coordinates, distance and the comment each one sends. No GPS, phone or external TNC needed.
 
 ![Simulated 24-station convoy in APRS MAP](screenshot-convoy-simulator.png)
 
 *Simulator demonstration with 24 stations along a winding mountain road. Live operation shows the stations actually received.*
 
-## What changed in 2.5.1
+## What changed since 2.5.1
 
-- The callsign / coordinate / distance line is now centred on the line instead of starting at the left edge.
-- The comment line is centred too, and sits one pixel higher.
-- The `MENU SET GPS` legend moved one pixel right, keeping a clear gap to the battery icon.
-- A full source review fixed three small robustness issues: a zero divisor in the map-span maths, the southernmost station mark spilling one pixel into the text area, and a compiler attribute on one helper that was being ignored.
-- Reception behaviour is unchanged: decoding, selection, comment paging and MENU work exactly as in 2.5.
+- **The station list survives a restart.** The table is parked in the app's own asset block when you leave, and read back on the next start, so a slot change or a power cycle no longer empties the screen.
+- **`0` clears the table**, for the start of a new net or a new day.
+- **The selected station blinks** instead of holding a steady mark: its four corners light for half a second and go dark for half a second, so the pick is obvious at a glance.
+- **Mic-E beacons now show their comment.** The comment offset is decoded for Mic-E reports too, so those stations carry the text they actually send instead of a blank second row.
+- Internal tidy-up: two timers and two page flags were folded into single counters, and the comment offset is now computed in one place instead of being guessed twice. Code size went from 4096 to 4092 bytes.
+- Reception, map projection, distance, ordering and MENU behaviour are unchanged from 2.5.1.
 
 ## Features
 
@@ -34,6 +35,7 @@ An overlay app for UV-K1 radios running F4HWN Fusion / Labs firmware with overla
 - Live AFSK 1200 / AX.25 UI reception from the radio audio, with three software slicers.
 - Plain and Mic-E position decoding; timestamped reports also place stations on the map.
 - Up to 32 callsign+SSID slots; a repeat refreshes the position, and the oldest entry is evicted when full.
+- The table is kept across app restarts, so a station heard an hour ago is still on the map.
 - A map that fits the whole group to the screen.
 - The selected station blinks; your own position is a steady hollow frame (see *Reading the screen* below).
 - Info row: callsign, 0.01-minute coordinates without the slash, and distance with a `K` suffix.
@@ -54,29 +56,30 @@ The map is the top of the screen. The two text rows below it show the selected s
 
 ## Installation
 
-1. Run a Fusion / Labs edition that supports overlay apps, in normal mode.
+1. Run **v7.0.0 Fusion** or newer, in normal mode (on the v6 series, use Labs).
 2. Tune to your local APRS frequency in FM.
-3. Install `APRSMAP-v2.5.1.app` into a free slot with UV Studio.
+3. Install `APRSMAP-v2.5.6.app` into a free slot with UV Studio.
 4. Run **APRS MAP** from the Apps menu.
 
 ## Keys
 
 - **Up / Down:** another station, by distance or by arrival order.
 - **MENU:** make the selected station's coordinates your own. **This replaces the position already stored in the radio.**
+- **0:** empty the station table.
 - **EXIT:** leave the app.
 
 ## Limitations
 
 - Frames over 160 bytes are dropped, which leaves stack space for the comment store.
-- Base-91 compressed positions are not decoded.
-- Comments come from plain position reports only; Mic-E and timestamped reports place a station but may leave its comment empty.
+- Base-91 compressed positions are not decoded; those stations are not plotted.
+- Comments from base-91 compressed reports are left blank, because the report itself decides where its trailer starts and a guess is worse than an empty row.
 - 63 comment characters stored, 31 on the second page.
 - Distance uses a `K` suffix, capped at `999K`.
 - Stations do not expire; eviction starts only when all 32 slots are full.
 
 ## Verification status
 
-Builds at exactly 4096 bytes of overlay code. Tested first in UV-K1 app bench v29 with injected comments and simulated stations, then installed and used on a real UV-K1, where receive, display and keys work normally.
+Builds at 4092 bytes of overlay code, 1224 bytes of assets. Tested in the UV-K1 app bench with injected comments, Mic-E beacons and simulated stations, then installed and used on a real UV-K1, where receive, display and keys work normally.
 
 ## Source and license
 
