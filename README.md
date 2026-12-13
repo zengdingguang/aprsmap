@@ -1,4 +1,4 @@
-# APRS MAP 2.5.6
+# APRS MAP 2.5.7
 
 [中文说明](README.zh-CN.md)
 
@@ -12,7 +12,7 @@ It suits any outdoor group that spreads out: convoys, hiking parties, climbing t
 
 Thanks to **Armel (F4HWN)** and the firmware contributors for the firmware and overlay-app platform that made this possible.
 
-## APRS MAP 2.5.6
+## APRS MAP 2.5.7
 
 An overlay app for UV-K1 radios running **F4HWN v7.0.0 Fusion** or newer (on the v6 series, use Labs; Labs was merged into Fusion in v7). APRS MAP plots the APRS stations your radio hears: callsign, full coordinates, distance and the comment each one sends. No GPS, phone or external TNC needed.
 
@@ -27,6 +27,7 @@ An overlay app for UV-K1 radios running **F4HWN v7.0.0 Fusion** or newer (on the
 - **The selected station blinks** instead of holding a steady mark: its four corners light for half a second and go dark for half a second, so the pick is obvious at a glance.
 - **Mic-E beacons now show their comment.** The comment offset is decoded for Mic-E reports too, so those stations carry the text they actually send instead of a blank second row.
 - Internal tidy-up: two timers and two page flags were folded into single counters, and the comment offset is now computed in one place instead of being guessed twice. Code size went from 4096 to 4092 bytes.
+- **Callsign charset relaxed (2.5.7).** The `0x20–0x5F` test on the AX.25 source address and the header-byte pre-filter are both gone. A station sending lower case, or any byte outside the textbook set, used to have its whole frame rejected and never reached the map; now the call is kept as sent, and a byte the font has no glyph for is drawn as `.`. Code size 4072 bytes.
 - Reception, map projection, distance, ordering and MENU behaviour are unchanged from 2.5.1.
 
 ## Features
@@ -58,7 +59,7 @@ The map is the top of the screen. The two text rows below it show the selected s
 
 1. Run **v7.0.0 Fusion** or newer, in normal mode (on the v6 series, use Labs).
 2. Tune to your local APRS frequency in FM.
-3. Install `APRSMAP-v2.5.6.app` into a free slot with UV Studio.
+3. Install `APRSMAP-v2.5.7.app` into a free slot with UV Studio.
 4. Run **APRS MAP** from the Apps menu.
 
 ## Keys
@@ -72,6 +73,7 @@ The map is the top of the screen. The two text rows below it show the selected s
 
 - Frames over 160 bytes are dropped, which leaves stack space for the comment store.
 - Base-91 compressed positions are not decoded; those stations are not plotted.
+- Callsigns are stored as sent, lower case included; a byte the font has no glyph for shows as `.`.
 - Comments from base-91 compressed reports are left blank, because the report itself decides where its trailer starts and a guess is worse than an empty row.
 - 63 comment characters stored, 31 on the second page.
 - Distance uses a `K` suffix, capped at `999K`.
@@ -79,7 +81,7 @@ The map is the top of the screen. The two text rows below it show the selected s
 
 ## Verification status
 
-Builds at 4092 bytes of overlay code, 1224 bytes of assets. Tested in the UV-K1 app bench with injected comments, Mic-E beacons and simulated stations, then installed and used on a real UV-K1, where receive, display and keys work normally.
+Builds at 4,072 bytes of overlay code with 1,224 bytes of assets, a 5,360-byte package, 24 bytes free of the 4,096-byte budget. 2.5.6 was installed and used on a real UV-K1, where receive, display and keys work normally. 2.5.7 only relaxes one validation path in the frame parser and the callsign rendering: it builds, and the earlier injected-frame tests still pass in the UV-K1 bench. A field re-test on the radio is the next step.
 
 ## Source and license
 
