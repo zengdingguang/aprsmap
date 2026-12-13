@@ -81,7 +81,7 @@ The map is the top of the screen. The two text rows below it show the selected s
 
 ## Verification status
 
-Builds at 4,072 bytes of overlay code with 1,224 bytes of assets, a 5,360-byte package, 24 bytes free of the 4,096-byte budget. 2.5.6 was installed and used on a real UV-K1, where receive, display and keys work normally. 2.5.7 only relaxes one validation path in the frame parser and the callsign rendering: it builds, and the earlier injected-frame tests still pass in the UV-K1 bench. A field re-test on the radio is the next step.
+Builds at 4,072 bytes of overlay code with 1,224 bytes of assets, a 5,360-byte package, 24 bytes free of the 4,096-byte budget. 2.5.6 and 2.5.7 were both installed and used on a real UV-K1, where receive, display and keys work normally. 2.5.7 relaxes one validation path in the frame parser and the callsign rendering; the earlier injected-frame tests still pass in the UV-K1 bench.
 
 ## Source and license
 
