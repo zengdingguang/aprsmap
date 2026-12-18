@@ -1,4 +1,4 @@
-# APRS MAP 2.5.7
+# APRS MAP 2.5.15
 
 [中文说明](README.zh-CN.md)
 
@@ -12,7 +12,7 @@ It suits any outdoor group that spreads out: convoys, hiking parties, climbing t
 
 Thanks to **Armel (F4HWN)** and the firmware contributors for the firmware and overlay-app platform that made this possible.
 
-## APRS MAP 2.5.7
+## APRS MAP 2.5.15
 
 An overlay app for UV-K1 radios running **F4HWN v7.0.0 Fusion** or newer (on the v6 series, use Labs; Labs was merged into Fusion in v7). APRS MAP plots the APRS stations your radio hears: callsign, full coordinates, distance and the comment each one sends. No GPS, phone or external TNC needed.
 
@@ -20,15 +20,14 @@ An overlay app for UV-K1 radios running **F4HWN v7.0.0 Fusion** or newer (on the
 
 *Simulator demonstration with 24 stations along a winding mountain road. Live operation shows the stations actually received.*
 
-## What changed since 2.5.1
+## What changed since 2.5.7
 
-- **The station list survives a restart.** The table is parked in the app's own asset block when you leave, and read back on the next start, so a slot change or a power cycle no longer empties the screen.
-- **`0` clears the table**, for the start of a new net or a new day.
-- **The selected station blinks** instead of holding a steady mark: its four corners light for half a second and go dark for half a second, so the pick is obvious at a glance.
-- **Mic-E beacons now show their comment.** The comment offset is decoded for Mic-E reports too, so those stations carry the text they actually send instead of a blank second row.
-- Internal tidy-up: two timers and two page flags were folded into single counters, and the comment offset is now computed in one place instead of being guessed twice. Code size went from 4096 to 4092 bytes.
-- **Callsign charset relaxed (2.5.7).** The `0x20–0x5F` test on the AX.25 source address and the header-byte pre-filter are both gone. A station sending lower case, or any byte outside the textbook set, used to have its whole frame rejected and never reached the map; now the call is kept as sent, and a byte the font has no glyph for is drawn as `.`. Code size 4072 bytes.
-- Reception, map projection, distance, ordering and MENU behaviour are unchanged from 2.5.1.
+The short version: the app no longer goes deaf to the keys when the squelch is open, the selected station blinks at a steady rhythm instead of stuttering, and the comment row stops flickering.
+
+- **The busy test now follows the official APRS RX (2.5.12).** The frame parser clears the header flag as soon as the first six bytes contain a byte with the LSB set or a character that cannot be in a callsign, and the busy test also looks at how many bytes have arrived. Before this, any flag left the parser "busy" for the rest of the slot; with the squelch open that meant busy all the time, and the keys and the redraw simply stopped. `callChar()` and the six-byte test are the fix, and they cost less than a separate key-polling loop would have.
+- **Blinking is kept, and the counter only moves in slots that actually draw (2.5.14).** The half period is never shorter than 8 housekeeping slots, about 400 ms; a frame can stretch it, nothing can shorten it, and the phase never jumps. The version that advanced the counter on every slot boundary looked right on an empty channel and clearly wrong under a stream of frames — it went out of phase while drawing was blocked. Steady corners were tried twice (2.5.9, 2.5.13) and rejected: the blink is what tells you where the selection is.
+- **The comment pager's timer is reset when it flips (2.5.15).** The old code toggled bit 7 of the page timer but left the low seven-bit count sitting at 50, so every following slot counted 51…127, all above the threshold, and the two halves of a long comment swapped every 50 ms — a fast, irregular flicker on the comment row only. Clearing the low bits fixes it, and the period was widened from 50 slots (2.5 s) to 100 slots (5 s) so long comments are less of a distraction. Recomputing 400 slots in Python: 234 flips before, 8 after.
+- Code size went from 4,072 to 4,092 bytes. Reception, projection, distance, ordering and MENU behaviour are unchanged from 2.5.7.
 
 ## Features
 
@@ -40,7 +39,7 @@ An overlay app for UV-K1 radios running **F4HWN v7.0.0 Fusion** or newer (on the
 - A map that fits the whole group to the screen.
 - The selected station blinks; your own position is a steady hollow frame (see *Reading the screen* below).
 - Info row: callsign, 0.01-minute coordinates without the slash, and distance with a `K` suffix.
-- Comment row: up to 63 characters, shown as sent. Over 32 characters it pages every 2.5 seconds; switching stations returns to page one.
+- Comment row: up to 63 characters, shown as sent. Over 32 characters it pages every 5 seconds; switching stations returns to page one.
 - Your position is loaded from the radio at startup and can be replaced at any time with MENU.
 - Up/Down steps through stations by distance, or by arrival order before a position is set.
 - Status row: app name, station count, a `MENU SET GPS` hint and the battery icon.
@@ -59,7 +58,7 @@ The map is the top of the screen. The two text rows below it show the selected s
 
 1. Run **v7.0.0 Fusion** or newer, in normal mode (on the v6 series, use Labs).
 2. Tune to your local APRS frequency in FM.
-3. Install `APRSMAP-v2.5.7.app` into a free slot with UV Studio.
+3. Install `APRSMAP.app` into a free slot with UV Studio.
 4. Run **APRS MAP** from the Apps menu.
 
 ## Keys
@@ -78,10 +77,11 @@ The map is the top of the screen. The two text rows below it show the selected s
 - 63 comment characters stored, 31 on the second page.
 - Distance uses a `K` suffix, capped at `999K`.
 - Stations do not expire; eviction starts only when all 32 slots are full.
+- A key press waits for the end of a frame that is being received, so under a stream of frames the selection can lag by up to about 1.3 s.
 
 ## Verification status
 
-Builds at 4,072 bytes of overlay code with 1,224 bytes of assets, a 5,360-byte package, 24 bytes free of the 4,096-byte budget. 2.5.6 and 2.5.7 were both installed and used on a real UV-K1, where receive, display and keys work normally. 2.5.7 relaxes one validation path in the frame parser and the callsign rendering; the earlier injected-frame tests still pass in the UV-K1 bench.
+Builds at 4,092 bytes of overlay code with 1,224 bytes of assets and a 5,380-byte package, 4 bytes free of the 4,096-byte budget. 2.5.6, 2.5.7 and 2.5.15 were all installed and used on a real UV-K1, where receive, display and keys work normally; 2.5.15 was confirmed on the radio before release. The build is reproducible from the source snapshot here — 4,092 bytes, md5 `e52a11d2162718c5204d4d735c33d0e7`.
 
 ## Source and license
 
